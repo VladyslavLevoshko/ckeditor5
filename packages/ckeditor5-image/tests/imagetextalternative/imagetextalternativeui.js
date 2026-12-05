@@ -126,6 +126,23 @@ describe( 'ImageTextAlternativeUI', () => {
 			button.fire( 'execute' );
 			expect( spy ).toHaveBeenCalledOnce();
 			expect( form.labeledInput.fieldView.value ).toBe( '' );
+			expect( form.isDecorative ).toBe( false );
+			expect( form.labeledInput.isEnabled ).toBe( true );
+		} );
+
+		it( 'should mark an image with an empty alt attribute as decorative', () => {
+			_setModelData( model, '[<imageBlock src=""></imageBlock>]' );
+			model.change( writer => {
+				writer.setAttribute( 'alt', '', model.document.getRoot().getChild( 0 ) );
+			} );
+			command.refresh();
+
+			button.fire( 'execute' );
+			form = plugin._form;
+
+			expect( form.isDecorative ).toBe( true );
+			expect( form.decorativeImageSwitch.isOn ).toBe( true );
+			expect( form.labeledInput.isEnabled ).toBe( false );
 		} );
 
 		it( 'should disable CSS transitions before showing the form to avoid unnecessary animations (and then enable them again)', () => {
@@ -195,8 +212,24 @@ describe( 'ImageTextAlternativeUI', () => {
 
 			expect( spy ).toHaveBeenCalledOnce();
 			expect( spy ).toHaveBeenCalledWith( 'imageTextAlternative', {
-				newValue: form.labeledInput.fieldView.element.value
+				newValue: null
 			} );
+		} );
+
+		it( 'should submit an empty alt attribute for a decorative image', () => {
+			const spy = vi.spyOn( editor, 'execute' );
+			form.isDecorative = true;
+			form.fire( 'submit' );
+
+			expect( spy ).toHaveBeenCalledWith( 'imageTextAlternative', { newValue: '' } );
+		} );
+
+		it( 'should submit the text alternative when it is not decorative', () => {
+			const spy = vi.spyOn( editor, 'execute' );
+			form.labeledInput.fieldView.element.value = 'Description';
+			form.fire( 'submit' );
+
+			expect( spy ).toHaveBeenCalledWith( 'imageTextAlternative', { newValue: 'Description' } );
 		} );
 
 		it( 'should hide the panel on cancel and focus the editing view', () => {

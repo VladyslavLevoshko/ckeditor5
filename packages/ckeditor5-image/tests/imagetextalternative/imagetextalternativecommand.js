@@ -146,6 +146,14 @@ describe( 'ImageTextAlternativeCommand', () => {
 				expect( _getModelData( model ) ).toBe( '[<imageBlock alt="fiz buz" src="assets/sample.png"></imageBlock>]' );
 			} );
 
+			it( 'should remove the alt attribute when the new value is null', () => {
+				_setModelData( model, '[<imageBlock alt="foo bar" src="assets/sample.png"></imageBlock>]' );
+
+				command.execute( { newValue: null } );
+
+				expect( _getModelData( model ) ).toBe( '[<imageBlock src="assets/sample.png"></imageBlock>]' );
+			} );
+
 			it( 'should use parent batch', () => {
 				_setModelData( model, '[<imageBlock src="assets/sample.png"></imageBlock>]' );
 
@@ -174,6 +182,14 @@ describe( 'ImageTextAlternativeCommand', () => {
 				command.execute( { newValue: 'fiz buz' } );
 
 				expect( _getModelData( model ) ).toBe( '<p>[<imageInline alt="fiz buz" src="assets/sample.png"></imageInline>]</p>' );
+			} );
+
+			it( 'should remove the alt attribute when the new value is null', () => {
+				_setModelData( model, '<p>[<imageInline alt="foo bar" src="assets/sample.png"></imageInline>]</p>' );
+
+				command.execute( { newValue: null } );
+
+				expect( _getModelData( model ) ).toBe( '<p>[<imageInline src="assets/sample.png"></imageInline>]</p>' );
 			} );
 
 			it( 'should use parent batch', () => {

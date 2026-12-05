@@ -44,16 +44,20 @@ export class ImageTextAlternativeCommand extends Command {
 	 *
 	 * @fires execute
 	 * @param options
-	 * @param options.newValue The new value of the `alt` attribute to set.
+	 * @param options.newValue The new value of the `alt` attribute to set, or `null` to remove it.
 	 */
-	public override execute( options: { newValue: string } ): void {
+	public override execute( options: { newValue: string | null } ): void {
 		const editor = this.editor;
 		const imageUtils: ImageUtils = editor.plugins.get( 'ImageUtils' );
 		const model = editor.model;
 		const imageElement = imageUtils.getClosestSelectedImageElement( model.document.selection );
 
 		model.change( writer => {
-			writer.setAttribute( 'alt', options.newValue, imageElement! );
+			if ( options.newValue === null ) {
+				writer.removeAttribute( 'alt', imageElement! );
+			} else {
+				writer.setAttribute( 'alt', options.newValue, imageElement! );
+			}
 		} );
 	}
 }

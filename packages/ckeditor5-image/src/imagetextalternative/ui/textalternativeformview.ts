@@ -13,6 +13,7 @@ import {
 	FormRowView,
 	FormHeaderView,
 	LabeledFieldView,
+	SwitchButtonView,
 	View,
 	ViewCollection,
 	createLabeledInputText,
@@ -29,6 +30,8 @@ import { IconPreviousArrow } from '@ckeditor/ckeditor5-icons';
  * @internal
  */
 export class TextAlternativeFormView extends View {
+	/** Whether the selected image is decorative. */
+	public declare isDecorative: boolean;
 	/**
 	 * Tracks information about the DOM focus in the form.
 	 */
@@ -43,6 +46,9 @@ export class TextAlternativeFormView extends View {
 	 * An input with a label.
 	 */
 	public labeledInput: LabeledFieldView<InputView>;
+
+	/** A control that marks the image as decorative. */
+	public decorativeImageSwitch: SwitchButtonView;
 
 	/**
 	 * The Back button view displayed in the header.
@@ -74,6 +80,7 @@ export class TextAlternativeFormView extends View {
 	 */
 	constructor( locale: Locale ) {
 		super( locale );
+		this.set( 'isDecorative', false );
 
 		this.focusTracker = new FocusTracker();
 		this.keystrokes = new KeystrokeHandler();
@@ -84,10 +91,16 @@ export class TextAlternativeFormView extends View {
 
 		// Create input fields.
 		this.labeledInput = this._createLabeledInputView();
+		this.decorativeImageSwitch = this._createDecorativeImageSwitch();
+		this.labeledInput.bind( 'isEnabled' ).to( this, 'isDecorative', isDecorative => !isDecorative );
 
 		this.children = this.createCollection( [
 			this._createHeaderView()
 		] );
+		this.children.add( new FormRowView( locale, {
+			children: [ this.decorativeImageSwitch ],
+			class: [ 'ck-form__row_large-top-padding' ]
+		} ) );
 		this.children.add( new FormRowView( locale, {
 			children: [
 				this.labeledInput,
@@ -153,6 +166,7 @@ export class TextAlternativeFormView extends View {
 		const childViews = [
 			this.backButtonView,
 			this.labeledInput,
+			this.decorativeImageSwitch,
 			this.saveButtonView
 		];
 
@@ -241,6 +255,23 @@ export class TextAlternativeFormView extends View {
 		labeledInput.class = 'ck-labeled-field-view_full-width';
 
 		return labeledInput;
+	}
+
+	/** Creates the decorative image toggle. */
+	private _createDecorativeImageSwitch(): SwitchButtonView {
+		const decorativeImageSwitch = new SwitchButtonView( this.locale );
+
+		decorativeImageSwitch.set( {
+			label: this.locale!.t( 'Decorative image' ),
+			withText: true,
+			role: 'checkbox'
+		} );
+		decorativeImageSwitch.on( 'execute', () => {
+			decorativeImageSwitch.isOn = !decorativeImageSwitch.isOn;
+			this.isDecorative = decorativeImageSwitch.isOn;
+		} );
+
+		return decorativeImageSwitch;
 	}
 }
 

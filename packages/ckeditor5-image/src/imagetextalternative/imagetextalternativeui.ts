@@ -129,8 +129,12 @@ export class ImageTextAlternativeUI extends Plugin {
 		this._form.render();
 
 		this.listenTo<TextAlternativeFormViewSubmitEvent>( this._form, 'submit', () => {
+			const form = this._form!;
+			const inputValue = form.labeledInput.fieldView.element!.value;
+			const newValue = form.isDecorative ? '' : inputValue || null;
+
 			editor.execute( 'imageTextAlternative', {
-				newValue: this._form!.labeledInput.fieldView.element!.value
+				newValue
 			} );
 
 			this._hideForm( true );
@@ -173,6 +177,7 @@ export class ImageTextAlternativeUI extends Plugin {
 		const editor = this.editor;
 		const command: ImageTextAlternativeCommand = editor.commands.get( 'imageTextAlternative' )!;
 		const labeledInput = this._form!.labeledInput;
+		const commandValue = command.value;
 
 		this._form!.disableCssTransitions();
 
@@ -188,9 +193,15 @@ export class ImageTextAlternativeUI extends Plugin {
 		// stays unaltered) and re-opened it without changing the value of the command, they would see the
 		// old value instead of the actual value of the command.
 		// https://github.com/ckeditor/ckeditor5-image/issues/114
-		labeledInput.fieldView.value = labeledInput.fieldView.element!.value = command.value || '';
+		labeledInput.fieldView.value = labeledInput.fieldView.element!.value = commandValue || '';
+		this._form!.isDecorative = commandValue === '';
+		this._form!.decorativeImageSwitch.isOn = this._form!.isDecorative;
 
-		this._form!.labeledInput.fieldView.select();
+		if ( this._form!.isDecorative ) {
+			this._form!.decorativeImageSwitch.focus();
+		} else {
+			labeledInput.fieldView.select();
+		}
 
 		this._form!.enableCssTransitions();
 	}

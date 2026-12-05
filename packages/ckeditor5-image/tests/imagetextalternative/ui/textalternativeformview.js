@@ -36,6 +36,7 @@ describe( 'TextAlternativeFormView', () => {
 
 		it( 'should create child views', () => {
 			expect( view.labeledInput ).toBeInstanceOf( View );
+			expect( view.decorativeImageSwitch ).toBeInstanceOf( View );
 			expect( view.saveButtonView ).toBeInstanceOf( View );
 			expect( view.backButtonView ).toBeInstanceOf( View );
 
@@ -65,6 +66,19 @@ describe( 'TextAlternativeFormView', () => {
 
 			expect( spy ).toHaveBeenCalledOnce();
 		} );
+
+		it( 'should toggle decorative mode and disable the text alternative field', () => {
+			view.decorativeImageSwitch.fire( 'execute' );
+
+			expect( view.isDecorative ).toBe( true );
+			expect( view.decorativeImageSwitch.isOn ).toBe( true );
+			expect( view.labeledInput.isEnabled ).toBe( false );
+
+			view.decorativeImageSwitch.fire( 'execute' );
+
+			expect( view.isDecorative ).toBe( false );
+			expect( view.labeledInput.isEnabled ).toBe( true );
+		} );
 	} );
 
 	describe( 'render()', () => {
@@ -84,6 +98,7 @@ describe( 'TextAlternativeFormView', () => {
 					expect.arrayContaining( [
 						view.backButtonView,
 						view.labeledInput,
+						view.decorativeImageSwitch,
 						view.saveButtonView
 					] )
 				);
@@ -96,7 +111,8 @@ describe( 'TextAlternativeFormView', () => {
 
 				expect( spy ).toHaveBeenNthCalledWith( 1, view.backButtonView.element );
 				expect( spy ).toHaveBeenNthCalledWith( 2, view.labeledInput.element );
-				expect( spy ).toHaveBeenNthCalledWith( 3, view.saveButtonView.element );
+				expect( spy ).toHaveBeenNthCalledWith( 3, view.decorativeImageSwitch.element );
+				expect( spy ).toHaveBeenNthCalledWith( 4, view.saveButtonView.element );
 			} );
 
 			describe( 'activates keyboard navigation in the form', () => {
@@ -121,7 +137,7 @@ describe( 'TextAlternativeFormView', () => {
 					view.focusTracker.isFocused = true;
 					view.focusTracker.focusedElement = view.labeledInput.element;
 
-					const spy = vi.spyOn( view.saveButtonView, 'focus' );
+					const spy = vi.spyOn( view.decorativeImageSwitch, 'focus' );
 
 					view.keystrokes.press( keyEvtData );
 					expect( keyEvtData.preventDefault ).toHaveBeenCalledOnce();
